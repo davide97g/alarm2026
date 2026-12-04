@@ -15,4 +15,7 @@ void led_set_duty(uint8_t duty);
 // Spegne il LED, con l'opzione di eseguire un fade out morbido
 void led_off(bool fade);
 
+// Vero se il PWM del LED ha un duty > 0 (acceso, anche a metà di un fade)
+bool led_is_on();
+
 #endif // LED_H

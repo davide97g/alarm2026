@@ -60,3 +60,7 @@ void led_off(bool fade) {
     // Forza lo spegnimento completo
     ledcWrite(led_channel, 0);
 }
+
+bool led_is_on() {
+    return ledcRead(led_channel) > 0;
+}

@@ -13,7 +13,8 @@ import sys
 # +4336 B: presenza telefono via BLE (scansione GAP + AES per gli indirizzi RPA)
 # +896 B: fix interrupt del Light Sleep e voce di menù "presenza telefono"
 # +144 B: BME280 in forced mode (setSampling + takeForcedMeasurement)
-BUDGET = 1837408
+# +64 B: niente Light Sleep durante il refresh se il LED è acceso (no flicker)
+BUDGET = 1837472
 APP_PARTITION = 2000 * 1024  # partitions.csv: app0 2000K
 
 path = sys.argv[1] if len(sys.argv) > 1 else ".pio/build/esp32dev/firmware.bin"
