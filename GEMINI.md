@@ -412,6 +412,16 @@ Dopo il refactoring e le correzioni, il sistema è stabile ma presenta alcuni pr
 - **Impatto:** Indipendentemente da ciò che è salvato in memoria o che l'utente seleziona nel menù, l'ESP32 non tenterà mai di connettersi al WiFi e sincronizzare l'orario, rendendo l'orologio soggetto alla naturale deriva hardware del quarzo (DS3231).
 - **Fix Suggerito:** Rimuovere o commentare la riga per permettere il normale flusso di caricamento da `Preferences`.
 
+### 13. Attesa della misura BME280 in forced mode (Basso, da testare)
+- **Problema:** Con il BME280 in forced mode (temperatura e umidità x16) ogni lettura tiene l'ESP32 sveglio ~200 ms al minuto (misurato sulla seriale tra `[WAKE] Lettura sensori` e `[SENSORS]`), contro i ~70 ms attesi dal datasheet.
+- **Impatto:** Il risparmio netto del forced mode scende da ~0.46 mA a ~0.3 mA (stime, non misurate).
+- **Fix Suggerito (da provare sulla scheda):** avviare la misura appena sveglio e leggerla a fine giro, oppure light sleep durante l'attesa. Verificare il tempo sveglio dai timestamp seriali.
+
+### 14. Altre ottimizzazioni consumi (da valutare)
+- **Hardware (il grosso):** LDO a basso consumo dalla 18650 al 3V3 al posto di MT3608 + AMS1117 (il boost solo per la striscia LED); togliere i LED di alimentazione di DevKit, DS3231 e modulo MOSFET; Tasto A su un pin RTC per usare il deep sleep tra un minuto e l'altro.
+- **Firmware:** SPI del display da 4 a 10-20 MHz (controllare a occhio che non si corrompa); CPU a 80 MHz nel giro del cambio minuto (da misurare); scansione BLE in assenza telefono (8 s al 100% ogni 15 min, ~0.9 mA medi).
+- **Da verificare:** i log mostrano `Batt=0%` (solo USB o taratura `bat_min`/`bat_max`).
+
 ---
 
 ## Verifica Corrispondenza Logica ed Elettrica
