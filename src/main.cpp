@@ -124,6 +124,7 @@ void updateSensorsData(bool fullUpdate = true) {
     // 3. Sensore ambientale
     if (fullUpdate) {
         if (bmeValid) {
+            bme.takeForcedMeasurement(); // Forced mode: una misura fresca, poi il sensore torna a dormire
             float temp = bme.readTemperature();
             float hum = bme.readHumidity();
             appState.temperature = isnan(temp) ? 25.0f : temp;

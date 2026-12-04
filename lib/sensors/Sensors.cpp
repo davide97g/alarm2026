@@ -16,6 +16,15 @@ void initSensors() {
     } else {
         Serial.println("[SENSOR] BME280 inizializzato con successo.");
         bmeValid = true;
+        // begin() lo lascia in modalità normale: misura senza sosta (~0.5 mA) anche
+        // durante lo sleep. In forced misura solo quando richiesto, poi dorme (~0.1 µA).
+        // Stessa sovracampionatura x16 di prima su temperatura e umidità; la pressione
+        // non è mai letta, quindi non si misura.
+        bme.setSampling(Adafruit_BME280::MODE_FORCED,
+                        Adafruit_BME280::SAMPLING_X16,   // temperatura
+                        Adafruit_BME280::SAMPLING_NONE,  // pressione
+                        Adafruit_BME280::SAMPLING_X16,   // umidità
+                        Adafruit_BME280::FILTER_OFF);
     }
 
     // 2. Inizializza RTC DS3231
