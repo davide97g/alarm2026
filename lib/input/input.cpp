@@ -3,9 +3,12 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <freertos/queue.h>
+#include <driver/gpio.h>
+#include <soc/gpio_struct.h>
 
 static uint8_t _pinA;
 static uint8_t _pinB;
+static uint8_t _pinRtc;
 static ButtonFsm fsm; // Logica short/long/combo/debounce (lib/logic, testata su host)
 
 // Variabili RTOS
@@ -49,7 +52,18 @@ void input_task(void *pvParameters) {
 void input_init(uint8_t pinA, uint8_t pinB, uint8_t pinRtc, unsigned long longPressMs) {
     _pinA = pinA;
     _pinB = pinB;
+    _pinRtc = pinRtc;
     fsm.longPressUs = (int64_t)longPressMs * 1000;
+
+    // I registri GPIO sopravvivono al reset software (panic, esp_restart): un tipo
+    // di interrupt a livello rimasto da un Light Sleep, con l'INT del DS3231 a LOW,
+    // fa girare l'ISR all'infinito e l'Interrupt WDT riavvia in loop. Si riparte puliti.
+    const uint8_t pins[] = {_pinA, _pinB, _pinRtc};
+    for (uint8_t pin : pins) {
+        gpio_intr_disable((gpio_num_t)pin);
+        gpio_wakeup_disable((gpio_num_t)pin);
+        gpio_set_intr_type((gpio_num_t)pin, GPIO_INTR_DISABLE);
+    }
 
     pinMode(_pinA, INPUT_PULLUP);
     pinMode(_pinB, INPUT_PULLUP);
@@ -64,6 +78,25 @@ void input_init(uint8_t pinA, uint8_t pinB, uint8_t pinRtc, unsigned long longPr
     attachInterrupt(digitalPinToInterrupt(_pinA), btn_isr, CHANGE);
     attachInterrupt(digitalPinToInterrupt(_pinB), btn_isr, CHANGE);
     attachInterrupt(digitalPinToInterrupt(pinRtc), rtc_isr, FALLING);
+}
+
+// gpio_wakeup_enable() sovrascrive il tipo di interrupt del pin con il livello
+// (LOW_LEVEL) e gpio_wakeup_disable() non lo ripristina: con l'INT dell'RTC
+// tenuto LOW dall'Allarme 1 l'ISR rientra senza fine. Va chiamata dopo ogni Light Sleep.
+void input_suspend_interrupts() {
+    const uint8_t pins[] = {_pinA, _pinB, _pinRtc};
+    for (uint8_t pin : pins) gpio_intr_disable((gpio_num_t)pin);
+}
+
+void input_restore_interrupts() {
+    const uint8_t pins[] = {_pinA, _pinB, _pinRtc};
+    for (uint8_t pin : pins) gpio_wakeup_disable((gpio_num_t)pin);
+    gpio_set_intr_type((gpio_num_t)_pinA, GPIO_INTR_ANYEDGE);   // CHANGE
+    gpio_set_intr_type((gpio_num_t)_pinB, GPIO_INTR_ANYEDGE);   // CHANGE
+    gpio_set_intr_type((gpio_num_t)_pinRtc, GPIO_INTR_NEGEDGE); // FALLING
+    // Stato rimasto dal livello durante lo sleep: niente evento fantasma
+    for (uint8_t pin : pins) GPIO.status_w1tc = (1UL << pin);
+    for (uint8_t pin : pins) gpio_intr_enable((gpio_num_t)pin);
 }
 
 InputEvent input_get_event(uint32_t timeout_ms) {

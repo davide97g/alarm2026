@@ -566,3 +566,10 @@ Al fine di modernizzare l'interfaccia utente superando i limiti dei font base e 
 - Restano attivi in deep sleep: Allarme 2 (sveglie, EXT0) e Tasto B (EXT1). Il Tasto A (GPIO 21) non è un pin RTC e non può svegliare dal deep sleep.
 - Sicurezze: un tasto premuto fa ripartire i 15 minuti; senza almeno un avvistamento dal cold boot (IRK sbagliato) non va mai in deep sleep; se lo stack BT non parte il telefono conta come presente.
 - Modulo hardware: `lib/presence` (Bluedroid GAP, accende e spegne solo ciò che non era già acceso). Peso: +4336 B.
+
+## Fix crash e reboot loop del Light Sleep (4 Dicembre 2026)
+- Sintomo: dopo circa un minuto l'orologio sembrava spento. In realtà andava in panic (`Interrupt wdt timeout on CPU1`) e poi in reboot loop senza uscita, mentre il display teneva l'ultima immagine.
+- Causa 1: `gpio_wakeup_enable(..., GPIO_INTR_LOW_LEVEL)` in `goToLightSleep()` sovrascrive il tipo di interrupt del pin (FALLING/CHANGE diventa livello LOW) e l'interrupt resta acceso. Al secondo :00 l'Allarme 1 tiene INT del DS3231 a LOW e `rtc_isr` rientra senza fine. Ora `input_suspend_interrupts()` spegne gli interrupt dei pin prima dello sleep e `input_restore_interrupts()` li rimette a fronte dopo.
+- Causa 2: i registri GPIO sopravvivono al reset software, quindi il tipo a livello restava anche dopo il panic e il crash si ripeteva a ogni boot. `input_init()` ora azzera tipo, interrupt e wakeup dei pin prima di `attachInterrupt`.
+- Causa 3: `epdBusyCallback` (display) attivava un timer di wakeup da 100 ms senza mai spegnerlo: il Light Sleep successivo si svegliava subito con causa TIMER, scambiata per un cambio minuto (refresh in loop). Ora il timer si spegne dopo ogni attesa del display.
+- `initSensors()` cancella i flag degli allarmi del DS3231 solo al cold boot: dopo un risveglio EXT0 dal deep sleep serve il flag dell'Allarme 2 per far suonare la sveglia.

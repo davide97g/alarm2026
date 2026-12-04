@@ -1,3 +1,4 @@
+#include <esp_sleep.h>
 #include "Sensors.h"
 
 // Creazione degli oggetti globali per i sensori
@@ -33,9 +34,12 @@ void initSensors() {
         // Disabilita l'onda quadra sul pin SQW/INT e lo trasforma nel pin di trigger degli allarmi
         rtc.writeSqwPinMode(DS3231_OFF);
 
-        // Pulisce preventivamente eventuali allarmi rimasti "appesi" al riavvio
-        rtc.clearAlarm(1);
-        rtc.clearAlarm(2);
+        // Pulisce eventuali allarmi rimasti "appesi", ma solo al cold boot: dopo un
+        // risveglio EXT0 dal deep sleep il flag dell'Allarme 2 serve a far suonare la sveglia
+        if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_UNDEFINED) {
+            rtc.clearAlarm(1);
+            rtc.clearAlarm(2);
+        }
     }
 }
 

@@ -44,6 +44,8 @@ static void epdBusyCallback(const void* p) {
         // Al risveglio (per cambio pin o timeout), disabilitiamo il wakeup 
         // per non interferire col normale funzionamento
         gpio_wakeup_disable((gpio_num_t)EPD_BUSY);
+        gpio_set_intr_type((gpio_num_t)EPD_BUSY, GPIO_INTR_DISABLE);
+        esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_TIMER);
     }
 }
 

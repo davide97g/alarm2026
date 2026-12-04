@@ -59,6 +59,11 @@ void goToLightSleep() {
   pinMode(BTN_A_PIN, INPUT_PULLUP);
   pinMode(BTN_B_PIN, INPUT_PULLUP);
 
+  // gpio_wakeup_enable() mette il tipo di interrupt a livello: con l'interrupt
+  // attivo e l'INT dell'RTC a LOW (Allarme 1 al secondo :00) l'ISR rientra senza
+  // fine e l'Interrupt WDT riavvia. Interrupt spenti, il wakeup funziona lo stesso.
+  input_suspend_interrupts();
+
   // Il Light Sleep supporta il wakeup su livello LOW per tutti i pin
   gpio_wakeup_enable((gpio_num_t)RTC_INT_PIN, GPIO_INTR_LOW_LEVEL);
   gpio_wakeup_enable((gpio_num_t)BTN_A_PIN, GPIO_INTR_LOW_LEVEL);
@@ -66,6 +71,7 @@ void goToLightSleep() {
   esp_sleep_enable_gpio_wakeup();
 
   esp_light_sleep_start(); // La RAM resta viva: l'esecuzione riprende da qui
+  input_restore_interrupts(); // Tipi di interrupt a fronte e di nuovo attivi
 
   lastActivityTime = esp_timer_get_time(); // Evita di riaddormentarsi subito
   esp_sleep_wakeup_cause_t reason = esp_sleep_get_wakeup_cause();
