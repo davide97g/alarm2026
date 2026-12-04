@@ -573,3 +573,8 @@ Al fine di modernizzare l'interfaccia utente superando i limiti dei font base e 
 - Causa 2: i registri GPIO sopravvivono al reset software, quindi il tipo a livello restava anche dopo il panic e il crash si ripeteva a ogni boot. `input_init()` ora azzera tipo, interrupt e wakeup dei pin prima di `attachInterrupt`.
 - Causa 3: `epdBusyCallback` (display) attivava un timer di wakeup da 100 ms senza mai spegnerlo: il Light Sleep successivo si svegliava subito con causa TIMER, scambiata per un cambio minuto (refresh in loop). Ora il timer si spegne dopo ogni attesa del display.
 - `initSensors()` cancella i flag degli allarmi del DS3231 solo al cold boot: dopo un risveglio EXT0 dal deep sleep serve il flag dell'Allarme 2 per far suonare la sveglia.
+
+## Interruttore "presenza telefono" nel menù (4 Dicembre 2026)
+- Impostazioni, ultima riga (indice 9): "Spegni se il telefono e' lontano", toggle. Salvato in NVS come `presence_off` (default: attiva).
+- Spenta, `presenceCheck()` non fa scansioni e azzera `presenceLastCheck`: alla riattivazione i 15 minuti ripartono da zero.
+- Nel test differenziale del menù la copia congelata (`test/legacy/menu_original.inc`) ha la stessa riga in più: è l'unica divergenza voluta dall'originale.

@@ -27,6 +27,7 @@ public:
     void setNtpDisabled(SystemState& state, bool disabled);
     void setNtpSynced(SystemState& state, bool synced, time_t syncTime);
     void setBluetoothEnabled(SystemState& state, bool enabled);
+    void setPresenceDisabled(SystemState& state, bool disabled);
     
     // Gestione sveglie (migrata da main.cpp)
     void saveAllAlarms(SystemState& state);

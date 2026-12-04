@@ -187,6 +187,21 @@ static void test_volume_wraps_both_ways_and_is_saved() {
     TEST_ASSERT_EQUAL(10, w.s.alarmVolume);
 }
 
+static void test_presence_toggle_is_last_setting_and_saved() {
+    setTracks(3);
+    World w = freshWorld();
+    TEST_ASSERT_FALSE(w.s.presenceDisabled); // Di serie attiva
+    w.s.currentScreen = SCREEN_MENU;
+    step(w, INPUT_BTN_A_LONG, {}, 0, false); // dalla prima riga, indietro = ultima
+    TEST_ASSERT_EQUAL(9, w.s.menuItemIndex);
+    step(w, INPUT_BTN_B_SHORT, {}, 0, false);
+    TEST_ASSERT_TRUE(w.s.presenceDisabled);
+    TEST_ASSERT_EQUAL_UINT64(1, w.nvs.values["sveglia/presence_off"]);
+    step(w, INPUT_BTN_B_LONG, {}, 0, false);
+    TEST_ASSERT_FALSE(w.s.presenceDisabled);
+    TEST_ASSERT_EQUAL_UINT64(0, w.nvs.values["sveglia/presence_off"]);
+}
+
 static void test_add_edit_and_delete_alarm() {
     setTracks(3);
     World w = freshWorld();
@@ -248,6 +263,7 @@ static void test_matches_original_on_random_button_sequences() {
         s.selectedFontIndex = rnd(0, 2);
         s.alarmsGloballyEnabled = rnd(0, 1);
         s.ntpDisabled = rnd(0, 1);
+        s.presenceDisabled = rnd(0, 1);
         s.bluetoothEnabled = rnd(0, 1);
         s.isSnoozeActive = rnd(0, 1);
         s.numConfiguredAlarms = rnd(0, 16);
@@ -291,6 +307,7 @@ int main(int, char**) {
     RUN_TEST(test_enter_and_leave_menu);
     RUN_TEST(test_home_button_toggles_light);
     RUN_TEST(test_volume_wraps_both_ways_and_is_saved);
+    RUN_TEST(test_presence_toggle_is_last_setting_and_saved);
     RUN_TEST(test_add_edit_and_delete_alarm);
     RUN_TEST(test_track_preview_stops_on_key);
     RUN_TEST(test_matches_original_on_random_button_sequences);

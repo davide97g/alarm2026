@@ -74,6 +74,8 @@ struct SystemState {
     char wifiStatus[40];        // Stato WiFi: "✓ OK", "✗ Rete non trovata", ecc. (max 40 char)
     time_t lastNtpSyncTime;     // Timestamp (unixtime) dell'ultima sincronizzazione riuscita
 
+    bool presenceDisabled;      // Vero se l'utente ha spento la modalità presenza telefono (BLE)
+
     bool bluetoothEnabled;
     bool bluetoothConnected;
     char bluetoothDeviceName[30];

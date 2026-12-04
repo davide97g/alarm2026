@@ -118,7 +118,7 @@ float volumeGain(uint8_t volume) {
 
 uint8_t menuItemCount(const SystemState& state, uint8_t numTracks) {
     switch (state.menuCursorIndex) {
-        case 0: return 9; // Impostazioni
+        case 0: return 10; // Impostazioni
         case 1: return state.numConfiguredAlarms < 16 ? state.numConfiguredAlarms + 1 : 16; // Sveglie + "aggiungi"
         case 2: return numTracks; // Tracce
         case 3: return 3; // Bluetooth
@@ -161,7 +161,7 @@ UiDecision uiDecide(const SystemState& n, const SystemState& l, bool forceFullRe
             n.isPreviewPlaying != l.isPreviewPlaying ||
             std::abs(n.batteryVoltage - l.batteryVoltage) > 0.01 ||
             n.currentTrackIndex != l.currentTrackIndex || n.selectedFontIndex != l.selectedFontIndex ||
-            n.ntpDisabled != l.ntpDisabled || strcmp(n.wifiStatus, l.wifiStatus) != 0 ||
+            n.ntpDisabled != l.ntpDisabled || n.presenceDisabled != l.presenceDisabled || strcmp(n.wifiStatus, l.wifiStatus) != 0 ||
             n.bluetoothEnabled != l.bluetoothEnabled || n.bluetoothConnected != l.bluetoothConnected ||
             strcmp(n.bluetoothDeviceName, l.bluetoothDeviceName) != 0 ||
             n.pairedDevicesCount != l.pairedDevicesCount || n.lastNtpSyncTime != l.lastNtpSyncTime ||

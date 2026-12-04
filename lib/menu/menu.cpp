@@ -80,6 +80,11 @@ static void changeSetting(SystemState &s, bool fwd) {
             stateManager.setFontIndex(s, s.selectedFontIndex);
             Serial.printf("[MENU] Font selezionato: %d\n", s.selectedFontIndex);
             break;
+        case 9: // Presenza telefono (BLE): deep sleep quando il telefono non c'è
+            s.presenceDisabled = !s.presenceDisabled;
+            stateManager.setPresenceDisabled(s, s.presenceDisabled);
+            Serial.printf("[MENU] Presenza telefono: %s\n", s.presenceDisabled ? "DISABILITATA" : "ABILITATA");
+            break;
     }
 }
 

@@ -213,7 +213,7 @@ static void test_alarm_fade_matches_original() {
 
 static void test_menu_item_count() {
     SystemState s = randomState();
-    s.menuCursorIndex = 0; TEST_ASSERT_EQUAL(9, menuItemCount(s, 5));
+    s.menuCursorIndex = 0; TEST_ASSERT_EQUAL(10, menuItemCount(s, 5));
     s.menuCursorIndex = 1; s.numConfiguredAlarms = 3; TEST_ASSERT_EQUAL(4, menuItemCount(s, 5));
     s.numConfiguredAlarms = 16; TEST_ASSERT_EQUAL(16, menuItemCount(s, 5));
     s.menuCursorIndex = 2; TEST_ASSERT_EQUAL(5, menuItemCount(s, 5));

@@ -39,7 +39,7 @@ void handleMenu(SystemState &appState, InputEvent event) {
             } else {
                 uint8_t numItems = 0;
                 switch(appState.menuCursorIndex) {
-                    case 0: numItems = 9; break; // Impostazioni (9 voci)
+                    case 0: numItems = 10; break; // Impostazioni (9 voci) + presenza telefono (aggiunta dopo il congelamento)
                     case 1: numItems = appState.numConfiguredAlarms < 16 ? appState.numConfiguredAlarms + 1 : 16; break; // Sveglie dinamiche
                     case 2: numItems = actualNumTracks; break; // Tracce
                     case 3: numItems = 3; break; // Bluetooth (3 Voci)
@@ -58,7 +58,7 @@ void handleMenu(SystemState &appState, InputEvent event) {
             } else {
                 uint8_t numItems = 0;
                 switch(appState.menuCursorIndex) {
-                    case 0: numItems = 9; break;
+                    case 0: numItems = 10; break; // + presenza telefono
                     case 1: numItems = appState.numConfiguredAlarms < 16 ? appState.numConfiguredAlarms + 1 : 16; break;
                     case 2: numItems = actualNumTracks; break;
                     case 3: numItems = 3; break;
@@ -121,6 +121,11 @@ void handleMenu(SystemState &appState, InputEvent event) {
                         appState.selectedFontIndex = (appState.selectedFontIndex + 1) % 3;
                         stateManager.setFontIndex(appState, appState.selectedFontIndex);
                         Serial.printf("[MENU] Font selezionato: %d\n", appState.selectedFontIndex);
+                        break;
+                    case 9: // Aggiunta dopo il congelamento: presenza telefono
+                        appState.presenceDisabled = !appState.presenceDisabled;
+                        stateManager.setPresenceDisabled(appState, appState.presenceDisabled);
+                        Serial.printf("[MENU] Presenza telefono: %s\n", appState.presenceDisabled ? "DISABILITATA" : "ABILITATA");
                         break;
                 }
             } else if (appState.menuCursorIndex == 2) { // Tracce
@@ -299,6 +304,11 @@ void handleMenu(SystemState &appState, InputEvent event) {
                         appState.selectedFontIndex = (appState.selectedFontIndex + 2) % 3; // Corrisponde a -1 su base 3
                         stateManager.setFontIndex(appState, appState.selectedFontIndex);
                         Serial.printf("[MENU] Font selezionato: %d\n", appState.selectedFontIndex);
+                        break;
+                    case 9: // Aggiunta dopo il congelamento: presenza telefono
+                        appState.presenceDisabled = !appState.presenceDisabled;
+                        stateManager.setPresenceDisabled(appState, appState.presenceDisabled);
+                        Serial.printf("[MENU] Presenza telefono: %s\n", appState.presenceDisabled ? "DISABILITATA" : "ABILITATA");
                         break;
                 }
             } else if (appState.menuCursorIndex == 1) { // Sveglie

@@ -274,6 +274,10 @@ static void enterAway(bool preparePins) {
 // Un tasto premuto vale come "presente" e fa ripartire l'intervallo.
 static void presenceCheck(uint32_t nowUtc) {
     if (!presenceConfigured()) return;
+    if (appState.presenceDisabled) {
+        presenceLastCheck = 0; // Alla riattivazione l'intervallo riparte da zero
+        return;
+    }
     if (presenceActivity || presenceLastCheck == 0) {
         presenceActivity = false;
         presenceLastCheck = nowUtc;

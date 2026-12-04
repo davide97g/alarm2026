@@ -49,8 +49,9 @@ static void test_nvs_key_names_are_stable() {
     stateManager.setNtpDisabled(s, true);
     stateManager.setNtpSynced(s, true, 1767225600);
     stateManager.setBluetoothEnabled(s, true);
+    stateManager.setPresenceDisabled(s, true);
     const char* keys[] = {"vol", "snooze", "autostop", "al_global", "led_bri", "led_time", "font_idx",
-                          "track_idx", "ntp_disabled", "ntp_synced", "last_ntp", "bt_enabled"};
+                          "track_idx", "ntp_disabled", "ntp_synced", "last_ntp", "bt_enabled", "presence_off"};
     for (const char* k : keys) {
         TEST_ASSERT_TRUE_MESSAGE(nvs.values.count(std::string("sveglia/") + k), k);
     }
@@ -62,7 +63,7 @@ static void test_nvs_key_names_are_stable() {
     TEST_ASSERT_EQUAL_UINT64(45, nvs.values["sveglia/a1_m"]);
     TEST_ASSERT_EQUAL_UINT64(1, nvs.values["sveglia/a1_act"]);
     TEST_ASSERT_EQUAL_UINT64(ALARM_WEEKENDS, nvs.values["sveglia/a1_rec"]);
-    TEST_ASSERT_EQUAL(12 + 1 + 16 * 4, (int)nvs.writes.size()); // 12 scritture dei setter + num_alarms + 16 slot
+    TEST_ASSERT_EQUAL(13 + 1 + 16 * 4, (int)nvs.writes.size()); // 13 scritture dei setter + num_alarms + 16 slot
 }
 
 static void test_round_trip_after_reboot() {

@@ -300,7 +300,7 @@ void drawMenuScreen(const SystemState& state) {
             // Layout a due colonne: opzioni modificabili a sinistra, info di sola lettura a destra.
             {
                 // --- COLONNA SINISTRA: OPZIONI MODIFICABILI ---
-                const int numEditableItems = 9;
+                const int numEditableItems = 10;
                 const char* fontNames[] = {"Default", "Futura 16pt", "Futura 8pt"};
 
                 // --- Viewport / Finestra a Scorrimento ---
@@ -396,6 +396,11 @@ void drawMenuScreen(const SystemState& state) {
                             case 8:
                                 strcpy(leftText, "Font UI");
                                 strcpy(rightText, fontNames[state.selectedFontIndex % 3]);
+                                break;
+                            case 9:
+                                strcpy(leftText, "Spegni se il telefono e' lontano");
+                                hasToggle = true;
+                                toggleOn = !state.presenceDisabled;
                                 break;
                         }
 

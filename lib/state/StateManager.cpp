@@ -62,6 +62,7 @@ void StateManager::loadAll(SystemState& state) {
     state.ntpSynced = prefs.getBool("ntp_synced", false);
     state.lastNtpSyncTime = prefs.getULong("last_ntp", 0);
     state.bluetoothEnabled = prefs.getBool("bt_enabled", false);
+    state.presenceDisabled = prefs.getBool("presence_off", false);
 
     // Caricamento Sveglie
     state.numConfiguredAlarms = prefs.getUChar("num_alarms", 0);
@@ -116,6 +117,11 @@ void StateManager::setFontIndex(SystemState& state, uint8_t index) {
 void StateManager::setTrackIndex(SystemState& state, uint8_t index) {
     state.currentTrackIndex = index;
     prefs.putUChar("track_idx", index);
+}
+
+void StateManager::setPresenceDisabled(SystemState& state, bool disabled) {
+    state.presenceDisabled = disabled;
+    prefs.putBool("presence_off", disabled);
 }
 
 void StateManager::setNtpDisabled(SystemState& state, bool disabled) {
