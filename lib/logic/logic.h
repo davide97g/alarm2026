@@ -73,6 +73,8 @@ struct ButtonFsm {
     bool stateA = false, stateB = false;
     bool handledA = false, handledB = false;
     bool comboHandled = false, inCombo = false;
+    // Istante in cui è iniziata la pressione dell'ultimo evento restituito da step()
+    int64_t eventStartUs = 0;
 
     // rawA/rawB: true se il tasto è premuto (pin LOW).
     InputEvent step(bool rawA, bool rawB, int64_t nowUs);
@@ -80,6 +82,16 @@ struct ButtonFsm {
     bool idle() const {
         return !stateA && !stateB && pressTimeA == 0 && pressTimeB == 0 && !inCombo;
     }
+};
+
+// Filtro dei tasti premuti mentre lo schermo si aggiornava: l'utente non ne ha
+// visto l'effetto, quindi non devono accumularsi e scattare dopo il refresh.
+// Corto e combo corto contano dall'inizio della pressione, i lunghi da quando
+// scattano (dopo 800 ms tenuti). INPUT_RTC_WAKEUP passa sempre.
+struct InputGate {
+    int64_t cutoffUs = 0; // Fine dell'ultimo refresh dovuto a un tasto
+    void uiUpdated(int64_t nowUs) { cutoffUs = nowUs; }
+    bool accept(InputEvent e, int64_t startUs, int64_t emitUs) const;
 };
 
 // --- Presenza telefono (BLE) -----------------------------------------------

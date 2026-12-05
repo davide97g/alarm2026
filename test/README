@@ -10,6 +10,8 @@ Cosa coprono
   del loop. Esempi leggibili + confronto esaustivo con il codice originale.
 - test_input: pulsanti (corto, lungo, combo A+B, rimbalzi) + confronto con la
   macchina a stati originale su 3000 sequenze casuali.
+  Più i tasti premuti durante un refresh (InputGate): scartati, il cambio
+  minuto/sveglia (RTC) mai.
 - test_menu: scenari del menù + 240.000 pressioni casuali date sia al menù nuovo
   sia all'originale: stato, NVS, seriale ed effetti devono coincidere.
 - test_state: valori di default e nomi delle chiavi NVS (cambiarli = perdere le

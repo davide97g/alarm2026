@@ -502,11 +502,27 @@ void loop() {
       Serial.println("[BACKGROUND] Evento RTC ricevuto (Minuto o Sveglia)!");
       performWakeupTasks(ESP_SLEEP_WAKEUP_GPIO);
   } else if (event != INPUT_NONE) {
-      lastActivityTime = esp_timer_get_time();
-      presenceActivity = true; // Qualcuno c'è: il prossimo controllo slitta
-      Serial.printf("[INPUT] Evento: %d (Home:%d Menu:%d) ora %02d:%02d\n", event, appState.currentScreen == SCREEN_HOME, appState.currentScreen == SCREEN_MENU, appState.hour, appState.minute);
-      handleMenu(appState, event);
+      // Tasti già presi prima del refresh: si applicano tutti subito e un solo
+      // refresh li mostra. Quelli premuti durante il refresh vengono scartati.
+      bool rtcPending = false;
+      do {
+          lastActivityTime = esp_timer_get_time();
+          presenceActivity = true; // Qualcuno c'è: il prossimo controllo slitta
+          Serial.printf("[INPUT] Evento: %d (Home:%d Menu:%d) ora %02d:%02d\n", event, appState.currentScreen == SCREEN_HOME, appState.currentScreen == SCREEN_MENU, appState.hour, appState.minute);
+          handleMenu(appState, event);
+          event = input_get_event(0);
+          if (event == INPUT_RTC_WAKEUP) {
+              rtcPending = true; // Dopo il refresh, come nel giro normale
+              event = INPUT_NONE;
+          }
+      } while (event != INPUT_NONE);
       ui_update(appState);
+      input_ui_updated();
+
+      if (rtcPending) {
+          Serial.println("[BACKGROUND] Evento RTC ricevuto (Minuto o Sveglia)!");
+          performWakeupTasks(ESP_SLEEP_WAKEUP_GPIO);
+      }
   }
 
   int64_t now_us = esp_timer_get_time();

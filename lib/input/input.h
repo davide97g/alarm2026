@@ -18,4 +18,8 @@ void input_restore_interrupts();
 // timeout_ms: 0 = non bloccante, portMAX_DELAY = bloccante infinito, altrimenti attesa max in ms
 InputEvent input_get_event(uint32_t timeout_ms);
 
+// Da chiamare a fine refresh dovuto a un tasto: i tasti premuti fino a qui
+// (durante il refresh, senza feedback a schermo) vengono scartati
+void input_ui_updated();
+
 #endif // INPUT_H

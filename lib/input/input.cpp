@@ -10,6 +10,14 @@ static uint8_t _pinA;
 static uint8_t _pinB;
 static uint8_t _pinRtc;
 static ButtonFsm fsm; // Logica short/long/combo/debounce (lib/logic, testata su host)
+static InputGate gate; // Scarta i tasti premuti durante un refresh (solo task principale)
+
+// Elemento della coda: evento + inizio pressione + istante in cui è scattato
+struct QueuedEvent {
+    InputEvent event;
+    int64_t startUs;
+    int64_t emitUs;
+};
 
 // Variabili RTOS
 static QueueHandle_t appEventQueue = NULL;
@@ -23,7 +31,7 @@ void IRAM_ATTR btn_isr() {
 }
 
 void IRAM_ATTR rtc_isr() {
-    InputEvent evt = INPUT_RTC_WAKEUP;
+    QueuedEvent evt = {INPUT_RTC_WAKEUP, 0, 0};
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
     xQueueSendFromISR(appEventQueue, &evt, &xHigherPriorityTaskWoken);
     if (xHigherPriorityTaskWoken) portYIELD_FROM_ISR();
@@ -39,8 +47,10 @@ void input_task(void *pvParameters) {
 
         bool rawA = (digitalRead(_pinA) == LOW);
         bool rawB = (digitalRead(_pinB) == LOW);
-        InputEvent evt = fsm.step(rawA, rawB, esp_timer_get_time());
-        if (evt != INPUT_NONE) {
+        int64_t now = esp_timer_get_time();
+        InputEvent e = fsm.step(rawA, rawB, now);
+        if (e != INPUT_NONE) {
+            QueuedEvent evt = {e, fsm.eventStartUs, now};
             xQueueSend(appEventQueue, &evt, 0);
         }
 
@@ -69,7 +79,7 @@ void input_init(uint8_t pinA, uint8_t pinB, uint8_t pinRtc, unsigned long longPr
     pinMode(_pinB, INPUT_PULLUP);
     pinMode(pinRtc, INPUT_PULLUP);
 
-    appEventQueue = xQueueCreate(10, sizeof(InputEvent));
+    appEventQueue = xQueueCreate(10, sizeof(QueuedEvent));
 
     // Crea il task pinned al Core 1 (stesso loop di default Arduino) con priorità elevata
     xTaskCreatePinnedToCore(input_task, "InputTask", 2048, NULL, 5, &inputTaskHandle, 1);
@@ -100,11 +110,19 @@ void input_restore_interrupts() {
 }
 
 InputEvent input_get_event(uint32_t timeout_ms) {
-    InputEvent evt = INPUT_NONE;
+    QueuedEvent evt;
     TickType_t xTicksToWait = (timeout_ms == portMAX_DELAY) ? portMAX_DELAY : pdMS_TO_TICKS(timeout_ms);
 
-    if (xQueueReceive(appEventQueue, &evt, xTicksToWait) == pdPASS) {
-        return evt;
+    while (xQueueReceive(appEventQueue, &evt, xTicksToWait) == pdPASS) {
+        if (gate.accept(evt.event, evt.startUs, evt.emitUs)) return evt.event;
+        // Premuto mentre lo schermo si aggiornava: nessun feedback visto, si butta.
+        // Si guarda subito se in coda c'è altro, senza riattendere.
+        Serial.printf("[INPUT] Scartato evento %d: premuto durante il refresh\n", evt.event);
+        xTicksToWait = 0;
     }
     return INPUT_NONE;
+}
+
+void input_ui_updated() {
+    gate.uiUpdated(esp_timer_get_time());
 }

@@ -218,12 +218,14 @@ InputEvent ButtonFsm::step(bool rawA, bool rawB, int64_t now) {
             handledB = true;
         } else if (!comboHandled && (now - comboStart >= longPressUs)) {
             comboHandled = true;
+            eventStartUs = comboStart;
             return INPUT_BTN_AB_LONG;
         }
     } else if (inCombo && !rawA && !rawB) {
         inCombo = false;
         if (!comboHandled && (now - comboStart >= DEBOUNCE_US)) {
             comboHandled = true;
+            eventStartUs = comboStart;
             return INPUT_BTN_AB_SHORT;
         }
     }
@@ -231,20 +233,34 @@ InputEvent ButtonFsm::step(bool rawA, bool rawB, int64_t now) {
     if (inCombo || (rawA && handledA) || (rawB && handledB)) return INPUT_NONE;
 
     if (stateA) {
-        if (!handledA && (now - pressTimeA >= longPressUs)) { handledA = true; return INPUT_BTN_A_LONG; }
+        if (!handledA && (now - pressTimeA >= longPressUs)) { handledA = true; eventStartUs = pressTimeA; return INPUT_BTN_A_LONG; }
     } else if (!handledA && pressTimeA > 0 && (now - pressTimeA >= DEBOUNCE_US)) {
-        handledA = true; pressTimeA = 0; return INPUT_BTN_A_SHORT;
+        handledA = true; eventStartUs = pressTimeA; pressTimeA = 0; return INPUT_BTN_A_SHORT;
     }
 
     if (stateB) {
-        if (!handledB && (now - pressTimeB >= longPressUs)) { handledB = true; return INPUT_BTN_B_LONG; }
+        if (!handledB && (now - pressTimeB >= longPressUs)) { handledB = true; eventStartUs = pressTimeB; return INPUT_BTN_B_LONG; }
     } else if (!handledB && pressTimeB > 0 && (now - pressTimeB >= DEBOUNCE_US)) {
-        handledB = true; pressTimeB = 0; return INPUT_BTN_B_SHORT;
+        handledB = true; eventStartUs = pressTimeB; pressTimeB = 0; return INPUT_BTN_B_SHORT;
     }
 
     if (!stateA && handledA) pressTimeA = 0;
     if (!stateB && handledB) pressTimeB = 0;
     return INPUT_NONE;
+}
+
+bool InputGate::accept(InputEvent e, int64_t startUs, int64_t emitUs) const {
+    switch (e) {
+    case INPUT_NONE:
+    case INPUT_RTC_WAKEUP:
+        return true;
+    case INPUT_BTN_A_LONG:
+    case INPUT_BTN_B_LONG:
+    case INPUT_BTN_AB_LONG:
+        return emitUs >= cutoffUs;
+    default:
+        return startUs >= cutoffUs;
+    }
 }
 
 // --- Presenza telefono (BLE) -----------------------------------------------
